@@ -13,6 +13,11 @@ depends_on = None
 
 
 def upgrade() -> None:
+    # 0001 uses Base.metadata.create_all(); models may already include this table.
+    bind = op.get_bind()
+    insp = sa.inspect(bind)
+    if insp.has_table("sync_state"):
+        return
     op.create_table(
         "sync_state",
         sa.Column("id", postgresql.UUID(as_uuid=True), nullable=False),

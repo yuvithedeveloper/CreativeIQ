@@ -12,6 +12,7 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+      - ./infra/docker/postgres/init-airflow-db.sql:/docker-entrypoint-initdb.d/02-init-airflow-db.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ci_user -d creative_intelligence"]
       interval: 5s
@@ -115,6 +116,7 @@ services:
       GEMINI_MODEL_FLASH: ${GEMINI_MODEL_FLASH:-gemini-2.5-flash}
       TRANSCRIPTION_METHOD: ${TRANSCRIPTION_METHOD:-gemini}
       DECOMPOSITION_METRICS_PORT: "9100"
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-change-me-to-a-long-random-secret-for-local-docker}
     depends_on:
       postgres:
         condition: service_healthy
@@ -133,7 +135,7 @@ services:
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
       AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
-      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://ci_user:${POSTGRES_PASSWORD:-changeme}@postgres:5432/creative_intelligence
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://ci_user:${POSTGRES_PASSWORD:-changeme}@postgres:5432/airflow
       ENVIRONMENT: development
       LOG_LEVEL: INFO
       DATABASE_URL: postgresql+asyncpg://ci_user:${POSTGRES_PASSWORD:-changeme}@postgres:5432/creative_intelligence
@@ -173,7 +175,11 @@ services:
       LOG_LEVEL: INFO
       DATABASE_URL: postgresql+asyncpg://ci_user:${POSTGRES_PASSWORD:-changeme}@postgres:5432/creative_intelligence
       REDIS_URL: redis://redis:6379/0
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-change-me-to-a-long-random-secret-for-local-docker}
+      STORAGE_BUCKET_RAW_ADS: ${STORAGE_BUCKET_RAW_ADS:-ci-dev-raw-ads}
+      STORAGE_BUCKET_EXTRACTED: ${STORAGE_BUCKET_EXTRACTED:-ci-dev-extracted}
       STORAGE_BUCKET_MODELS: ${STORAGE_BUCKET_MODELS:-ci-dev-models}
+      STORAGE_BUCKET_BRAND_ASSETS: ${STORAGE_BUCKET_BRAND_ASSETS:-ci-dev-brand-assets}
       MINIO_ENDPOINT_URL: http://minio:9000
       MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-minioadmin}
       MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-minioadmin}
@@ -207,6 +213,15 @@ services:
       LOG_LEVEL: INFO
       DATABASE_URL: postgresql+asyncpg://ci_user:${POSTGRES_PASSWORD:-changeme}@postgres:5432/creative_intelligence
       REDIS_URL: redis://redis:6379/0
+      STORAGE_BUCKET_RAW_ADS: ${STORAGE_BUCKET_RAW_ADS:-ci-dev-raw-ads}
+      STORAGE_BUCKET_EXTRACTED: ${STORAGE_BUCKET_EXTRACTED:-ci-dev-extracted}
+      STORAGE_BUCKET_MODELS: ${STORAGE_BUCKET_MODELS:-ci-dev-models}
+      STORAGE_BUCKET_BRAND_ASSETS: ${STORAGE_BUCKET_BRAND_ASSETS:-ci-dev-brand-assets}
+      MINIO_ENDPOINT_URL: http://minio:9000
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-minioadmin}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-minioadmin}
+      MINIO_REGION: ${MINIO_REGION:-us-east-1}
+      MINIO_USE_SSL: "false"
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:-change-me-to-a-long-random-secret-for-local-docker}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL_PRO: ${GEMINI_MODEL_PRO:-gemini-2.5-pro}

@@ -13,6 +13,10 @@ depends_on = None
 
 
 def upgrade() -> None:
+    bind = op.get_bind()
+    insp = sa.inspect(bind)
+    if insp.has_table("generation_jobs"):
+        return
     op.create_table(
         "generation_jobs",
         sa.Column("id", UUID(as_uuid=True), primary_key=True, nullable=False),

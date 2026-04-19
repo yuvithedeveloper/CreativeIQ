@@ -19,7 +19,7 @@ COPY alembic ./alembic
 RUN --mount=type=cache,target=/root/.cache/pip \
     python -m venv /opt/venv \
     && /opt/venv/bin/pip install -U pip setuptools wheel \
-    && /opt/venv/bin/pip install ".[google,chat,generation]"
+    && /opt/venv/bin/pip install ".[google,chat,generation]" "psycopg2-binary>=2.9.10"
 
 FROM python:3.12-slim-bookworm AS runtime
 WORKDIR /app
